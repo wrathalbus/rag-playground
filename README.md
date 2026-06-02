@@ -102,17 +102,6 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-## Design decisions
 
-- In-memory adapter implementations are used to keep runtime lightweight while preserving production-aligned interfaces (`faiss/chroma/weaviate/pinecone` adapter names).
-- Experiment orchestration is centralized in `ExperimentService` to keep APIs thin and enforce dependency inversion.
-- Embedding caching + async batch endpoint provide baseline performance controls.
-- Agentic pipeline composes query decomposition with hybrid retrieval to demonstrate multi-step RAG behavior.
 
-## Next production upgrades
-
-- replace in-memory vector adapters with real SDK-backed stores (FAISS/Chroma/Weaviate/Pinecone)
-- integrate real embedding providers (OpenAI/Hugging Face/local sentence-transformers)
-- add LLM generation provider abstraction
-- persist experiment runs and metrics
-- add Redis/Celery workers for async job queue execution
+![alt text](image.png)

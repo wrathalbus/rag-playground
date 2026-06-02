@@ -1,3 +1,9 @@
+"""
+Dependency injection definitions for FastAPI routes.
+
+Provides cached initialization for key application services like `ExperimentService`.
+"""
+import logging
 from functools import lru_cache
 
 from app.core.registry import PluginRegistry
@@ -30,9 +36,21 @@ from app.vectorstores.in_memory_store import (
     WeaviateVectorStoreAdapter,
 )
 
+logger = logging.getLogger(__name__)
+
 
 @lru_cache(maxsize=1)
 def get_experiment_service() -> ExperimentService:
+    """
+    Constructs and returns a memoized singleton instance of `ExperimentService`.
+
+    Registers all available plugins for embeddings, vector stores, retrievers, and pipelines.
+
+    Returns:
+        ExperimentService: The fully initialized experiment orchestrator.
+    """
+    logger.info("Initializing ExperimentService dependency graph...")
+
     embeddings = PluginRegistry[BaseEmbedding]("embedding")
     for plugin in [LocalHashEmbedding(), OpenAIEmbeddingAdapter(), HuggingFaceEmbeddingAdapter(), OllamaEmbeddingAdapter()]:
         embeddings.register(plugin.name, plugin)
@@ -66,6 +84,7 @@ def get_experiment_service() -> ExperimentService:
     ]:
         pipelines.register(plugin.name, plugin)
 
+    logger.info("Successfully constructed ExperimentService with all registered plugins.")
     return ExperimentService(
         ExperimentDependencies(
             embeddings=embeddings,
